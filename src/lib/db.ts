@@ -30,7 +30,9 @@ interface StoreSchema {
   contacts: ContactSubmission[];
 }
 
-const DATA_DIR = path.join(process.cwd(), '.data');
+const DATA_DIR = process.env.VERCEL
+  ? path.join('/tmp', 'portfolio-data')
+  : path.join(process.cwd(), '.data');
 const STORE_PATH = path.join(DATA_DIR, 'store.json');
 
 function createInitialStore(): StoreSchema {

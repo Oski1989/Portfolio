@@ -11,7 +11,9 @@ function getAuthSecret(): string {
   if (process.env.AUTH_SECRET && process.env.AUTH_SECRET.length >= 16) {
     return process.env.AUTH_SECRET;
   }
-  const secretFile = path.join(process.cwd(), '.data', '.auth_secret');
+  const secretFile = process.env.VERCEL
+    ? path.join('/tmp', 'portfolio-data', '.auth_secret')
+    : path.join(process.cwd(), '.data', '.auth_secret');
   if (fs.existsSync(secretFile)) {
     return fs.readFileSync(secretFile, 'utf8').trim();
   }
