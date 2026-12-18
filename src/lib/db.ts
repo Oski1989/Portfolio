@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
+import { getSupabaseAdmin } from './supabase';
 import type {
   AdminUser,
   ContactSubmission,
@@ -91,6 +92,60 @@ function writeStore(store: StoreSchema): void {
     fs.mkdirSync(DATA_DIR, { recursive: true });
   }
   fs.writeFileSync(STORE_PATH, JSON.stringify(store, null, 2), 'utf8');
+
+  // Persist sites to Supabase asynchronously when configured
+  const supabase = getSupabaseAdmin();
+  if (supabase) {
+    for (const site of store.sites) {
+      void supabase
+        .from('sites')
+        .upsert(
+          {
+            slug: site.slug,
+            name: site.name,
+            is_published: site.isPublished,
+            onboarding_completed: site.onboardingCompleted,
+            draft_data: site.draftData,
+            published_data: site.publishedData,
+            updated_at: site.updatedAt,
+            published_at: site.publishedAt,
+          },
+          { onConflict: 'slug' }
+        );
+    }
+  }
+}
+
+export async function hydrateStoreFromSupabase(): Promise<void> {
+  const supabase = getSupabaseAdmin();
+  if (!supabase) return;
+  try {
+    const { data, error } = await supabase.from('sites').select('*');
+    if (error || !data || data.length === 0) return;
+
+    const store = readStore();
+    for (const row of data) {
+      const idx = store.sites.findIndex((s) => s.slug === row.slug);
+      if (idx !== -1) {
+        store.sites[idx] = {
+          ...store.sites[idx],
+          name: row.name ?? store.sites[idx].name,
+          isPublished: Boolean(row.is_published),
+          onboardingCompleted: Boolean(row.onboarding_completed),
+          draftData: row.draft_data ?? store.sites[idx].draftData,
+          publishedData: row.published_data ?? store.sites[idx].publishedData,
+          updatedAt: row.updated_at ?? store.sites[idx].updatedAt,
+          publishedAt: row.published_at ?? store.sites[idx].publishedAt,
+        };
+      }
+    }
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    fs.writeFileSync(STORE_PATH, JSON.stringify(store, null, 2), 'utf8');
+  } catch {
+    // Fallback silently to local store
+  }
 }
 
 export function resolveSite(params: { host?: string | null; slug?: string | null }): SiteRecord {

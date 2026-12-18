@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { getCurrentSite } from '@/lib/site-context';
-import { listPortfolio, listServices } from '@/lib/db';
+import { hydrateStoreFromSupabase, listPortfolio, listServices } from '@/lib/db';
 import { requireSiteSession } from '@/lib/auth';
 import { PublicSiteRenderer } from '@/components/public/PublicSiteRenderer';
 
@@ -28,6 +28,7 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
 }
 
 export default async function HomePage({ searchParams }: PageProps) {
+  await hydrateStoreFromSupabase();
   const params = await searchParams;
   const site = await getCurrentSite(params.site);
 
