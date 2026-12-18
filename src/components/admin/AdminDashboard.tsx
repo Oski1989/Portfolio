@@ -24,6 +24,8 @@ import {
   ArrowUp,
   ArrowDown,
   RotateCcw,
+  Menu,
+  X,
 } from 'lucide-react';
 import type {
   ContactSubmission,
@@ -81,6 +83,7 @@ export function AdminDashboard({
   const [showPreviewPane, setShowPreviewPane] = useState(false);
   const [statusMessage, setStatusMessage] = useState('');
   const [newCategory, setNewCategory] = useState('');
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const isFirstRender = useRef(true);
 
@@ -235,15 +238,29 @@ export function AdminDashboard({
     previewDevice === 'mobile' ? '390px' : previewDevice === 'tablet' ? '768px' : '100%';
 
   return (
-    <div className="flex min-h-screen bg-stone-50 text-stone-900">
+    <div className="flex min-h-screen flex-col bg-stone-50 text-stone-900 md:flex-row">
       {/* Sidebar */}
-      <aside className="flex w-64 flex-col border-r border-stone-200 bg-white">
-        <div className="border-b border-stone-200 px-5 py-5">
-          <p className="text-xs uppercase tracking-widest text-stone-400">Panel privado</p>
-          <h1 className="mt-1 truncate text-lg font-semibold text-stone-900">
-            {draft.identity.brandName}
-          </h1>
-          <p className="truncate text-xs text-stone-500">{user.email}</p>
+      <aside
+        className={`${
+          mobileNavOpen ? 'fixed inset-y-0 left-0 z-50 flex' : 'hidden'
+        } w-64 flex-col border-r border-stone-200 bg-white md:static md:flex`}
+      >
+        <div className="flex items-center justify-between border-b border-stone-200 px-5 py-5">
+          <div className="min-w-0">
+            <p className="text-xs uppercase tracking-widest text-stone-400">Panel privado</p>
+            <h1 className="mt-1 truncate text-lg font-semibold text-stone-900">
+              {draft.identity.brandName}
+            </h1>
+            <p className="truncate text-xs text-stone-500">{user.email}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setMobileNavOpen(false)}
+            className="p-1.5 text-stone-500 md:hidden"
+            aria-label="Cerrar menú"
+          >
+            <X className="h-5 w-5" />
+          </button>
         </div>
 
         <nav className="flex-1 space-y-1 p-3">
@@ -251,7 +268,10 @@ export function AdminDashboard({
             <button
               key={item.key}
               type="button"
-              onClick={() => setActiveTab(item.key)}
+              onClick={() => {
+                setActiveTab(item.key);
+                setMobileNavOpen(false);
+              }}
               className={`flex w-full items-center gap-3 rounded px-3 py-2.5 text-left text-sm transition-colors ${
                 activeTab === item.key
                   ? 'bg-stone-900 font-medium text-white'
@@ -277,10 +297,18 @@ export function AdminDashboard({
       </aside>
 
       {/* Main workspace */}
-      <div className="flex flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col">
         {/* Top bar */}
-        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 bg-white px-6 py-4">
+        <header className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 bg-white px-4 py-3 md:px-6 md:py-4">
           <div className="flex items-center gap-3 text-xs text-stone-500">
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen(true)}
+              className="rounded border border-stone-200 p-2 text-stone-700 md:hidden"
+              aria-label="Abrir menú del panel"
+            >
+              <Menu className="h-4 w-4" />
+            </button>
             <span
               className={`inline-block h-2 w-2 rounded-full ${
                 saveState === 'saved'
