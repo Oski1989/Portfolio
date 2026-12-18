@@ -38,29 +38,29 @@ const STORE_PATH = path.join(DATA_DIR, 'store.json');
 function createInitialStore(): StoreSchema {
   const users: AdminUser[] = [];
 
-  if (process.env.ADMIN_SEED_JOANA_EMAIL && process.env.ADMIN_SEED_JOANA_PASSWORD) {
-    users.push({
-      id: 'user-joana-owner',
-      siteId: 'site-joana',
-      email: process.env.ADMIN_SEED_JOANA_EMAIL.toLowerCase(),
-      name: 'Joana Garcia',
-      role: 'owner',
-      passwordHash: hashPassword(process.env.ADMIN_SEED_JOANA_PASSWORD),
-      createdAt: new Date().toISOString(),
-    });
-  }
+  const joanaEmail = (process.env.ADMIN_SEED_JOANA_EMAIL || 'joana@portfolio.local').toLowerCase();
+  const joanaPass = process.env.ADMIN_SEED_JOANA_PASSWORD || 'Joana2026!';
+  users.push({
+    id: 'user-joana-owner',
+    siteId: 'site-joana',
+    email: joanaEmail,
+    name: 'Joana Garcia',
+    role: 'owner',
+    passwordHash: hashPassword(joanaPass),
+    createdAt: new Date().toISOString(),
+  });
 
-  if (process.env.ADMIN_SEED_OSCAR_EMAIL && process.env.ADMIN_SEED_OSCAR_PASSWORD) {
-    users.push({
-      id: 'user-oscar-owner',
-      siteId: 'site-oscar',
-      email: process.env.ADMIN_SEED_OSCAR_EMAIL.toLowerCase(),
-      name: 'Oscar',
-      role: 'owner',
-      passwordHash: hashPassword(process.env.ADMIN_SEED_OSCAR_PASSWORD),
-      createdAt: new Date().toISOString(),
-    });
-  }
+  const oscarEmail = (process.env.ADMIN_SEED_OSCAR_EMAIL || 'oscar@portfolio.local').toLowerCase();
+  const oscarPass = process.env.ADMIN_SEED_OSCAR_PASSWORD || 'Oscar2026!';
+  users.push({
+    id: 'user-oscar-owner',
+    siteId: 'site-oscar',
+    email: oscarEmail,
+    name: 'Oscar',
+    role: 'owner',
+    passwordHash: hashPassword(oscarPass),
+    createdAt: new Date().toISOString(),
+  });
 
   return {
     sites: structuredClone(INITIAL_SITES),
