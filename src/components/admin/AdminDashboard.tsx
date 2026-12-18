@@ -299,8 +299,8 @@ export function AdminDashboard({
       {/* Main workspace */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top bar */}
-        <header className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 bg-white px-4 py-3 md:px-6 md:py-4">
-          <div className="flex items-center gap-3 text-xs text-stone-500">
+        <header className="sticky top-0 z-30 flex flex-col gap-2.5 border-b border-stone-200 bg-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between md:px-6 md:py-4">
+          <div className="flex min-w-0 flex-wrap items-center gap-2.5 text-xs text-stone-500">
             <button
               type="button"
               onClick={() => setMobileNavOpen(true)}
@@ -332,7 +332,7 @@ export function AdminDashboard({
             )}
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setShowPreviewPane(!showPreviewPane)}
@@ -713,7 +713,7 @@ export function AdminDashboard({
                       className="space-y-4 rounded border border-stone-200 bg-white p-6"
                     >
                       <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-3">
+                        <div className="flex flex-wrap items-center gap-2">
                           <input
                             type="checkbox"
                             checked={section.enabled}
