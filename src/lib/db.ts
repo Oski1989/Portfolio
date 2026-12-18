@@ -87,12 +87,12 @@ function readStore(): StoreSchema {
   return JSON.parse(raw) as StoreSchema;
 }
 
-export async function persistSitesToSupabase(): Promise<void> {
+export async function persistSitesToSupabase(): Promise<{ ok: boolean; error?: string }> {
   const supabase = getSupabaseAdmin();
-  if (!supabase) return;
+  if (!supabase) return { ok: true };
   const store = readStore();
   for (const site of store.sites) {
-    await supabase
+    const { error } = await supabase
       .from('sites')
       .upsert(
         {
@@ -107,7 +107,11 @@ export async function persistSitesToSupabase(): Promise<void> {
         },
         { onConflict: 'slug' }
       );
+    if (error) {
+      return { ok: false, error: error.message };
+    }
   }
+  return { ok: true };
 }
 
 function writeStore(store: StoreSchema): void {

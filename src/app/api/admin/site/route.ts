@@ -59,7 +59,10 @@ export async function PATCH(request: Request) {
       onboardingCompleted: body.onboardingCompleted,
       domains: body.domains,
     });
-    await persistSitesToSupabase();
+    const sync = await persistSitesToSupabase();
+    if (!sync.ok) {
+      return NextResponse.json({ error: `Supabase: ${sync.error}` }, { status: 500 });
+    }
     return NextResponse.json({ ok: true, site: updated });
   } catch {
     return NextResponse.json({ error: 'Error al guardar borrador.' }, { status: 500 });
@@ -81,7 +84,10 @@ export async function POST(request: Request) {
 
     if (body.action === 'publish') {
       const site = publishSite(session.siteId, session.email, body.label);
-      await persistSitesToSupabase();
+      const sync = await persistSitesToSupabase();
+      if (!sync.ok) {
+        return NextResponse.json({ error: `Supabase: ${sync.error}` }, { status: 500 });
+      }
       return NextResponse.json({
         ok: true,
         site,

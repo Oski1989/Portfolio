@@ -2,7 +2,6 @@
 
 import React, { useMemo, useState } from 'react';
 import {
-  Menu,
   X,
   Play,
   ArrowRight,
@@ -64,7 +63,6 @@ export function PublicSiteRenderer({
 }: PublicSiteRendererProps) {
   const { identity, sections, contact, portfolioCategories } = content;
   const [activeView, setActiveView] = useState<ViewTab>('inicio');
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState<string>('Todos');
   const [selectedItem, setSelectedItem] = useState<PortfolioItem | null>(null);
 
@@ -109,7 +107,6 @@ export function PublicSiteRenderer({
   function navigateTo(view: ViewTab, category?: string) {
     if (category) setActiveCategory(category);
     setActiveView(view);
-    setMobileMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -166,14 +163,14 @@ export function PublicSiteRenderer({
       }}
       className="flex min-h-screen flex-col overflow-x-hidden transition-colors duration-300"
     >
-      {/* Fixed Header — always positioned at top with high-contrast bar */}
+      {/* Fixed Header — warm dark gray/taupe harmonized with theme */}
       <header
         style={{
-          borderColor: `${identity.colors.background}25`,
-          backgroundColor: identity.colors.text,
-          color: identity.colors.background,
+          borderColor: 'rgba(255,255,255,0.12)',
+          backgroundColor: identity.preset === 'minimal-dark' ? '#23262B' : '#3D3834',
+          color: '#F8F6F2',
         }}
-        className="fixed left-0 right-0 top-0 z-50 border-b shadow-md"
+        className="fixed left-0 right-0 top-0 z-50 border-b shadow-sm"
       >
         {isPreview && (
           <div className="bg-amber-900 px-4 py-1.5 text-center text-[11px] uppercase tracking-widest text-amber-50">
@@ -214,7 +211,7 @@ export function PublicSiteRenderer({
                   type="button"
                   onClick={() => navigateTo(item.key)}
                   style={{
-                    borderColor: isActive ? identity.colors.background : 'transparent',
+                    borderColor: isActive ? '#F8F6F2' : 'transparent',
                   }}
                   className={`border-b-2 pb-1 transition-opacity ${
                     isActive ? 'font-medium opacity-100' : 'opacity-70 hover:opacity-100'
@@ -225,46 +222,38 @@ export function PublicSiteRenderer({
               );
             })}
           </nav>
-
-          <button
-            type="button"
-            aria-label={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 md:hidden"
-          >
-            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
         </div>
-
-        {mobileMenuOpen && (
-          <nav
-            style={{
-              borderColor: `${identity.colors.background}25`,
-              backgroundColor: identity.colors.text,
-              color: identity.colors.background,
-            }}
-            className="border-t px-6 py-5 shadow-lg md:hidden"
-          >
-            <div className="flex flex-col gap-4 text-sm">
-              {navLinks.map((item) => (
-                <button
-                  key={item.key}
-                  type="button"
-                  onClick={() => navigateTo(item.key)}
-                  className={`text-left ${
-                    activeView === item.key ? 'font-semibold' : 'opacity-75'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-          </nav>
-        )}
       </header>
 
-      {/* Main Content Area (offset for fixed header) */}
-      <main className={`flex-1 ${isPreview ? 'pt-24' : 'pt-16'}`}>
+      {/* Fixed Bottom Navigation Bar on Mobile (no hamburger) */}
+      <nav
+        aria-label="Navegación móvil"
+        style={{
+          borderColor: 'rgba(255,255,255,0.12)',
+          backgroundColor: identity.preset === 'minimal-dark' ? '#23262B' : '#3D3834',
+          color: '#F8F6F2',
+        }}
+        className="fixed bottom-0 left-0 right-0 z-50 grid grid-cols-4 border-t py-2.5 text-center text-xs shadow-lg md:hidden"
+      >
+        {navLinks.map((item) => {
+          const isActive = activeView === item.key;
+          return (
+            <button
+              key={item.key}
+              type="button"
+              onClick={() => navigateTo(item.key)}
+              className={`py-1 transition-opacity ${
+                isActive ? 'font-semibold underline underline-offset-4 opacity-100' : 'opacity-75'
+              }`}
+            >
+              {item.label}
+            </button>
+          );
+        })}
+      </nav>
+
+      {/* Main Content Area (offset for fixed header and bottom mobile bar) */}
+      <main className={`flex-1 pb-16 md:pb-0 ${isPreview ? 'pt-24' : 'pt-16'}`}>
         {/* VIEW 1: INICIO */}
         {activeView === 'inicio' && (
           <section className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-7xl items-center px-6 py-10 md:px-12">
