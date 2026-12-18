@@ -7,6 +7,7 @@ import {
   listPortfolio,
   listServices,
   listSiteVersions,
+  persistSitesToSupabase,
   publishSite,
   restoreSiteVersion,
   updateSiteDraft,
@@ -55,6 +56,7 @@ export async function PATCH(request: Request) {
       onboardingCompleted: body.onboardingCompleted,
       domains: body.domains,
     });
+    await persistSitesToSupabase();
     return NextResponse.json({ ok: true, site: updated });
   } catch {
     return NextResponse.json({ error: 'Error al guardar borrador.' }, { status: 500 });
@@ -75,6 +77,7 @@ export async function POST(request: Request) {
 
     if (body.action === 'publish') {
       const site = publishSite(session.siteId, session.email, body.label);
+      await persistSitesToSupabase();
       return NextResponse.json({
         ok: true,
         site,
@@ -84,6 +87,7 @@ export async function POST(request: Request) {
 
     if (body.action === 'restore' && body.versionId) {
       const site = restoreSiteVersion(session.siteId, String(body.versionId));
+      await persistSitesToSupabase();
       return NextResponse.json({ ok: true, site });
     }
 

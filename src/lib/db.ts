@@ -87,33 +87,34 @@ function readStore(): StoreSchema {
   return JSON.parse(raw) as StoreSchema;
 }
 
+export async function persistSitesToSupabase(): Promise<void> {
+  const supabase = getSupabaseAdmin();
+  if (!supabase) return;
+  const store = readStore();
+  for (const site of store.sites) {
+    await supabase
+      .from('sites')
+      .upsert(
+        {
+          slug: site.slug,
+          name: site.name,
+          is_published: site.isPublished,
+          onboarding_completed: site.onboardingCompleted,
+          draft_data: site.draftData,
+          published_data: site.publishedData,
+          updated_at: site.updatedAt,
+          published_at: site.publishedAt,
+        },
+        { onConflict: 'slug' }
+      );
+  }
+}
+
 function writeStore(store: StoreSchema): void {
   if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
   }
   fs.writeFileSync(STORE_PATH, JSON.stringify(store, null, 2), 'utf8');
-
-  // Persist sites to Supabase asynchronously when configured
-  const supabase = getSupabaseAdmin();
-  if (supabase) {
-    for (const site of store.sites) {
-      void supabase
-        .from('sites')
-        .upsert(
-          {
-            slug: site.slug,
-            name: site.name,
-            is_published: site.isPublished,
-            onboarding_completed: site.onboardingCompleted,
-            draft_data: site.draftData,
-            published_data: site.publishedData,
-            updated_at: site.updatedAt,
-            published_at: site.publishedAt,
-          },
-          { onConflict: 'slug' }
-        );
-    }
-  }
 }
 
 export async function hydrateStoreFromSupabase(): Promise<void> {

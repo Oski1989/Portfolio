@@ -166,13 +166,14 @@ export function PublicSiteRenderer({
       }}
       className="flex min-h-screen flex-col overflow-x-hidden transition-colors duration-300"
     >
-      {/* Fixed Header — always positioned at top */}
+      {/* Fixed Header — always positioned at top with high-contrast bar */}
       <header
         style={{
-          borderColor: `${identity.colors.text}1F`,
-          backgroundColor: identity.colors.surface,
+          borderColor: `${identity.colors.background}25`,
+          backgroundColor: identity.colors.text,
+          color: identity.colors.background,
         }}
-        className="fixed left-0 right-0 top-0 z-50 border-b shadow-sm backdrop-blur-md"
+        className="fixed left-0 right-0 top-0 z-50 border-b shadow-md"
       >
         {isPreview && (
           <div className="bg-amber-900 px-4 py-1.5 text-center text-[11px] uppercase tracking-widest text-amber-50">
@@ -213,7 +214,7 @@ export function PublicSiteRenderer({
                   type="button"
                   onClick={() => navigateTo(item.key)}
                   style={{
-                    borderColor: isActive ? identity.colors.text : 'transparent',
+                    borderColor: isActive ? identity.colors.background : 'transparent',
                   }}
                   className={`border-b-2 pb-1 transition-opacity ${
                     isActive ? 'font-medium opacity-100' : 'opacity-70 hover:opacity-100'
@@ -238,10 +239,11 @@ export function PublicSiteRenderer({
         {mobileMenuOpen && (
           <nav
             style={{
-              borderColor: `${identity.colors.text}1F`,
-              backgroundColor: identity.colors.surface,
+              borderColor: `${identity.colors.background}25`,
+              backgroundColor: identity.colors.text,
+              color: identity.colors.background,
             }}
-            className="border-t px-6 py-5 shadow-md md:hidden"
+            className="border-t px-6 py-5 shadow-lg md:hidden"
           >
             <div className="flex flex-col gap-4 text-sm">
               {navLinks.map((item) => (
