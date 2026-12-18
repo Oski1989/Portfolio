@@ -169,10 +169,10 @@ export function PublicSiteRenderer({
       {/* Fixed Header — always positioned at top */}
       <header
         style={{
-          borderColor: `${identity.colors.text}14`,
-          backgroundColor: `${identity.colors.background}F2`,
+          borderColor: `${identity.colors.text}1F`,
+          backgroundColor: identity.colors.surface,
         }}
-        className="fixed left-0 right-0 top-0 z-50 border-b backdrop-blur-md"
+        className="fixed left-0 right-0 top-0 z-50 border-b shadow-sm backdrop-blur-md"
       >
         {isPreview && (
           <div className="bg-amber-900 px-4 py-1.5 text-center text-[11px] uppercase tracking-widest text-amber-50">
@@ -237,8 +237,11 @@ export function PublicSiteRenderer({
 
         {mobileMenuOpen && (
           <nav
-            style={{ borderColor: `${identity.colors.text}14` }}
-            className="border-t px-6 py-5 md:hidden"
+            style={{
+              borderColor: `${identity.colors.text}1F`,
+              backgroundColor: identity.colors.surface,
+            }}
+            className="border-t px-6 py-5 shadow-md md:hidden"
           >
             <div className="flex flex-col gap-4 text-sm">
               {navLinks.map((item) => (
