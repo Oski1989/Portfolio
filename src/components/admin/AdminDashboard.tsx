@@ -118,6 +118,11 @@ export function AdminDashboard({
     setPublishing(true);
     setStatusMessage('');
     try {
+      await fetch('/api/admin/site', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ siteId: site.id, draftData: draft }),
+      });
       const res = await fetch('/api/admin/site', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

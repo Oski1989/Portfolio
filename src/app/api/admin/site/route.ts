@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from '@/lib/auth';
 import {
   getSiteById,
+  hydrateStoreFromSupabase,
   listContactSubmissions,
   listMediaAssets,
   listPortfolio,
@@ -14,6 +15,7 @@ import {
 } from '@/lib/db';
 
 export async function GET(request: Request) {
+  await hydrateStoreFromSupabase();
   const session = await getServerSession();
   if (!session) {
     return NextResponse.json({ error: 'No autenticado.' }, { status: 401 });
@@ -41,6 +43,7 @@ export async function GET(request: Request) {
 }
 
 export async function PATCH(request: Request) {
+  await hydrateStoreFromSupabase();
   const session = await getServerSession();
   if (!session) {
     return NextResponse.json({ error: 'No autenticado.' }, { status: 401 });
@@ -64,6 +67,7 @@ export async function PATCH(request: Request) {
 }
 
 export async function POST(request: Request) {
+  await hydrateStoreFromSupabase();
   const session = await getServerSession();
   if (!session) {
     return NextResponse.json({ error: 'No autenticado.' }, { status: 401 });
