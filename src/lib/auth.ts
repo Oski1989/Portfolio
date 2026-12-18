@@ -11,9 +11,19 @@ function getAuthSecret(): string {
   if (process.env.AUTH_SECRET && process.env.AUTH_SECRET.length >= 16) {
     return process.env.AUTH_SECRET;
   }
-  const secretFile = process.env.VERCEL
-    ? path.join('/tmp', 'portfolio-data', '.auth_secret')
-    : path.join(process.cwd(), '.data', '.auth_secret');
+  if (process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    return crypto
+      .createHash('sha256')
+      .update(process.env.SUPABASE_SERVICE_ROLE_KEY)
+      .digest('hex');
+  }
+  if (process.env.VERCEL) {
+    return crypto
+      .createHash('sha256')
+      .update(`${process.env.VERCEL_PROJECT_ID || 'portfolio'}-fallback-secret`)
+      .digest('hex');
+  }
+  const secretFile = path.join(process.cwd(), '.data', '.auth_secret');
   if (fs.existsSync(secretFile)) {
     return fs.readFileSync(secretFile, 'utf8').trim();
   }
