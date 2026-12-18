@@ -727,6 +727,22 @@ export function AdminDashboard({
                         className="flex-1 border border-stone-300 px-3 py-1.5 text-sm font-medium"
                       />
                       <select
+                        value={item.mediaType}
+                        onChange={(e) =>
+                          setPortfolio(
+                            portfolio.map((p) =>
+                              p.id === item.id
+                                ? { ...p, mediaType: e.target.value as 'image' | 'video' }
+                                : p
+                            )
+                          )
+                        }
+                        className="border border-stone-300 px-2.5 py-1.5 text-xs"
+                      >
+                        <option value="image">Imagen</option>
+                        <option value="video">Vídeo de YouTube</option>
+                      </select>
+                      <select
                         value={item.status}
                         onChange={(e) =>
                           setPortfolio(
@@ -758,6 +774,21 @@ export function AdminDashboard({
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
+                    {item.mediaType === 'video' && (
+                      <input
+                        type="url"
+                        placeholder="URL de YouTube (ej. https://www.youtube.com/watch?v=...)"
+                        value={item.mediaUrl}
+                        onChange={(e) =>
+                          setPortfolio(
+                            portfolio.map((p) =>
+                              p.id === item.id ? { ...p, mediaUrl: e.target.value } : p
+                            )
+                          )
+                        }
+                        className="w-full border border-stone-300 px-3 py-1.5 text-sm"
+                      />
+                    )}
                     <textarea
                       rows={2}
                       value={item.description}
@@ -784,7 +815,7 @@ export function AdminDashboard({
                     Subir archivo
                     <input
                       type="file"
-                      accept="image/*,video/mp4,video/webm"
+                      accept="image/*"
                       onChange={handleFileUpload}
                       className="hidden"
                     />

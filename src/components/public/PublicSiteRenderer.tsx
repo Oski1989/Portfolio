@@ -25,6 +25,25 @@ const BODY_FONT_MAP: Record<SiteContentData['identity']['typography']['bodyFont'
   'dm-sans': 'var(--font-dm-sans), sans-serif',
 };
 
+function getYouTubeEmbedUrl(url: string): string | null {
+  try {
+    const parsed = new URL(url);
+    let videoId = '';
+    if (parsed.hostname.includes('youtu.be')) {
+      videoId = parsed.pathname.slice(1);
+    } else if (parsed.pathname.includes('/embed/')) {
+      videoId = parsed.pathname.split('/embed/')[1]?.split('/')[0] || '';
+    } else if (parsed.pathname.includes('/shorts/')) {
+      videoId = parsed.pathname.split('/shorts/')[1]?.split('/')[0] || '';
+    } else {
+      videoId = parsed.searchParams.get('v') || '';
+    }
+    return videoId ? `https://www.youtube-nocookie.com/embed/${videoId}` : null;
+  } catch {
+    return null;
+  }
+}
+
 export function PublicSiteRenderer({
   siteId,
   content,
@@ -725,11 +744,12 @@ export function PublicSiteRenderer({
 
             <div className="mb-6 aspect-video w-full overflow-hidden bg-black">
               {selectedItem.mediaType === 'video' ? (
-                <video
-                  src={selectedItem.mediaUrl}
-                  controls
-                  autoPlay
-                  className="h-full w-full object-contain"
+                <iframe
+                  src={getYouTubeEmbedUrl(selectedItem.mediaUrl) || selectedItem.mediaUrl}
+                  title={selectedItem.title}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  className="h-full w-full border-0"
                 />
               ) : (
                 <img

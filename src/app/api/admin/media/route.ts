@@ -11,8 +11,6 @@ const ALLOWED_TYPES = new Set([
   'image/webp',
   'image/avif',
   'image/svg+xml',
-  'video/mp4',
-  'video/webm',
 ]);
 const MAX_SIZE_BYTES = 50 * 1024 * 1024; // 50MB
 
