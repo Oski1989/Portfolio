@@ -363,12 +363,22 @@ export function PublicSiteRenderer({
                       style={{ backgroundColor: identity.colors.surface }}
                       className="mb-5 aspect-[4/3] w-full overflow-hidden"
                     >
-                      <img
-                        src={service.imageUrl}
-                        alt={service.title}
-                        loading="lazy"
-                        className="h-full w-full object-cover"
-                      />
+                      {service.mediaType === 'video' ? (
+                        <iframe
+                          src={getYouTubeEmbedUrl(service.imageUrl) || service.imageUrl}
+                          title={service.title}
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                          allowFullScreen
+                          className="h-full w-full border-0"
+                        />
+                      ) : (
+                        <img
+                          src={service.imageUrl}
+                          alt={service.title}
+                          loading="lazy"
+                          className="h-full w-full object-cover"
+                        />
+                      )}
                     </div>
                   )}
                   <h3 className="mb-2 text-sm font-semibold tracking-wide">{service.title}</h3>

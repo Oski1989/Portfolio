@@ -80,6 +80,7 @@ export function AdminDashboard({
   const [previewDevice, setPreviewDevice] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
   const [showPreviewPane, setShowPreviewPane] = useState(false);
   const [statusMessage, setStatusMessage] = useState('');
+  const [newCategory, setNewCategory] = useState('');
 
   const isFirstRender = useRef(true);
 
@@ -383,6 +384,116 @@ export function AdminDashboard({
             {activeTab === 'identidad' && (
               <div className="max-w-2xl space-y-6">
                 <h2 className="text-2xl font-semibold">Identidad visual</h2>
+
+                <div className="rounded border border-stone-200 bg-white p-6">
+                  <label className="mb-3 block text-xs font-medium uppercase text-stone-500">
+                    Tema visual base
+                  </label>
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    {(
+                      [
+                        {
+                          id: 'editorial-warm',
+                          name: 'Editorial Cálido',
+                          desc: 'Beige, blanco roto y serif elegante',
+                          colors: {
+                            background: '#F8F6F2',
+                            surface: '#EFECE6',
+                            text: '#1A1918',
+                            muted: '#6E655F',
+                            accent: '#8C7A6B',
+                            buttonBg: '#1A1918',
+                            buttonText: '#F8F6F2',
+                          },
+                          headingFont: 'cormorant' as const,
+                          bodyFont: 'jakarta' as const,
+                          buttonStyle: 'sharp' as const,
+                        },
+                        {
+                          id: 'minimal-dark',
+                          name: 'Cinematográfico Oscuro',
+                          desc: 'Negro carbón, contraste alto y moderno',
+                          colors: {
+                            background: '#111214',
+                            surface: '#1A1C20',
+                            text: '#F3F4F6',
+                            muted: '#9CA3AF',
+                            accent: '#D1D5DB',
+                            buttonBg: '#F3F4F6',
+                            buttonText: '#111214',
+                          },
+                          headingFont: 'space-grotesk' as const,
+                          bodyFont: 'inter' as const,
+                          buttonStyle: 'rounded' as const,
+                        },
+                        {
+                          id: 'clean-studio',
+                          name: 'Estudio Galería',
+                          desc: 'Blanco puro, gris piedra y azul pizarra',
+                          colors: {
+                            background: '#FFFFFF',
+                            surface: '#F4F4F5',
+                            text: '#0F172A',
+                            muted: '#64748B',
+                            accent: '#334155',
+                            buttonBg: '#0F172A',
+                            buttonText: '#FFFFFF',
+                          },
+                          headingFont: 'playfair' as const,
+                          bodyFont: 'dm-sans' as const,
+                          buttonStyle: 'pill' as const,
+                        },
+                      ] as const
+                    ).map((preset) => {
+                      const isSelected = draft.identity.preset === preset.id;
+                      return (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          onClick={() =>
+                            setDraft({
+                              ...draft,
+                              identity: {
+                                ...draft.identity,
+                                preset: preset.id,
+                                colors: { ...preset.colors },
+                                typography: {
+                                  ...draft.identity.typography,
+                                  headingFont: preset.headingFont,
+                                  bodyFont: preset.bodyFont,
+                                },
+                                buttonStyle: preset.buttonStyle,
+                              },
+                            })
+                          }
+                          className={`rounded border p-3 text-left transition-all ${
+                            isSelected
+                              ? 'border-stone-900 ring-2 ring-stone-900/20'
+                              : 'border-stone-200 hover:border-stone-400'
+                          }`}
+                        >
+                          <div className="mb-2 flex gap-1.5">
+                            <span
+                              style={{ backgroundColor: preset.colors.background }}
+                              className="h-4 w-4 rounded-full border border-stone-300"
+                            />
+                            <span
+                              style={{ backgroundColor: preset.colors.surface }}
+                              className="h-4 w-4 rounded-full border border-stone-300"
+                            />
+                            <span
+                              style={{ backgroundColor: preset.colors.buttonBg }}
+                              className="h-4 w-4 rounded-full border border-stone-300"
+                            />
+                          </div>
+                          <p className="text-xs font-semibold text-stone-900">{preset.name}</p>
+                          <p className="mt-0.5 text-[11px] text-stone-500">{preset.desc}</p>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
                 <div className="space-y-4 rounded border border-stone-200 bg-white p-6">
                   <div>
                     <label className="mb-1 block text-xs font-medium uppercase text-stone-500">
@@ -416,6 +527,49 @@ export function AdminDashboard({
                       }
                       className="w-full border border-stone-300 px-3 py-2 text-sm"
                     />
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block text-xs font-medium uppercase text-stone-500">
+                      Logotipo (URL o subir imagen)
+                    </label>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <input
+                        type="text"
+                        placeholder="https://... o selecciona de la biblioteca"
+                        value={draft.identity.logoUrl}
+                        onChange={(e) =>
+                          setDraft({
+                            ...draft,
+                            identity: { ...draft.identity, logoUrl: e.target.value },
+                          })
+                        }
+                        className="flex-1 border border-stone-300 px-3 py-2 text-sm"
+                      />
+                      <label className="cursor-pointer rounded bg-stone-900 px-3 py-2 text-xs font-medium text-white">
+                        Subir logo
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
+                            const fd = new FormData();
+                            fd.append('file', file);
+                            const res = await fetch('/api/admin/media', { method: 'POST', body: fd });
+                            const data = await res.json();
+                            if (res.ok && data.asset) {
+                              setMedia(data.media);
+                              setDraft({
+                                ...draft,
+                                identity: { ...draft.identity, logoUrl: data.asset.url },
+                              });
+                            }
+                          }}
+                        />
+                      </label>
+                    </div>
                   </div>
 
                   <div className="grid gap-4 sm:grid-cols-2">
@@ -599,6 +753,54 @@ export function AdminDashboard({
                           />
                         </div>
                       )}
+
+                      {section.type === 'hero' && (
+                        <div>
+                          <label className="mb-1 block text-xs uppercase text-stone-500">
+                            Fotografía principal (Hero)
+                          </label>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <input
+                              type="text"
+                              placeholder="URL de imagen o sube una foto"
+                              value={section.imageUrl || ''}
+                              onChange={(e) => {
+                                const updated = draft.sections.map((s) =>
+                                  s.id === section.id ? { ...s, imageUrl: e.target.value } : s
+                                );
+                                setDraft({ ...draft, sections: updated });
+                              }}
+                              className="flex-1 border border-stone-300 px-3 py-2 text-sm"
+                            />
+                            <label className="cursor-pointer rounded bg-stone-900 px-3 py-2 text-xs font-medium text-white">
+                              Subir foto
+                              <input
+                                type="file"
+                                accept="image/*"
+                                className="hidden"
+                                onChange={async (e) => {
+                                  const file = e.target.files?.[0];
+                                  if (!file) return;
+                                  const fd = new FormData();
+                                  fd.append('file', file);
+                                  const res = await fetch('/api/admin/media', {
+                                    method: 'POST',
+                                    body: fd,
+                                  });
+                                  const data = await res.json();
+                                  if (res.ok && data.asset) {
+                                    setMedia(data.media);
+                                    const updated = draft.sections.map((s) =>
+                                      s.id === section.id ? { ...s, imageUrl: data.asset.url } : s
+                                    );
+                                    setDraft({ ...draft, sections: updated });
+                                  }
+                                }}
+                              />
+                            </label>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   ))}
               </div>
@@ -647,6 +849,22 @@ export function AdminDashboard({
                         }
                         className="flex-1 border border-stone-300 px-3 py-1.5 text-sm font-medium"
                       />
+                      <select
+                        value={svc.mediaType || 'image'}
+                        onChange={(e) =>
+                          setServices(
+                            services.map((s) =>
+                              s.id === svc.id
+                                ? { ...s, mediaType: e.target.value as 'image' | 'video' }
+                                : s
+                            )
+                          )
+                        }
+                        className="border border-stone-300 px-2.5 py-1.5 text-xs"
+                      >
+                        <option value="image">Imagen</option>
+                        <option value="video">Vídeo de YouTube</option>
+                      </select>
                       <button
                         type="button"
                         onClick={() => handleSaveService(svc)}
@@ -663,6 +881,61 @@ export function AdminDashboard({
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
+                    {(svc.mediaType || 'image') === 'video' ? (
+                      <input
+                        type="url"
+                        placeholder="URL de YouTube (ej. https://www.youtube.com/watch?v=...)"
+                        value={svc.imageUrl}
+                        onChange={(e) =>
+                          setServices(
+                            services.map((s) =>
+                              s.id === svc.id ? { ...s, imageUrl: e.target.value } : s
+                            )
+                          )
+                        }
+                        className="w-full border border-stone-300 px-3 py-1.5 text-sm"
+                      />
+                    ) : (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <input
+                          type="text"
+                          placeholder="URL de imagen del servicio"
+                          value={svc.imageUrl}
+                          onChange={(e) =>
+                            setServices(
+                              services.map((s) =>
+                                s.id === svc.id ? { ...s, imageUrl: e.target.value } : s
+                              )
+                            )
+                          }
+                          className="flex-1 border border-stone-300 px-3 py-1.5 text-sm"
+                        />
+                        <label className="cursor-pointer rounded bg-stone-900 px-3 py-1.5 text-xs text-white">
+                          Subir foto
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={async (e) => {
+                              const file = e.target.files?.[0];
+                              if (!file) return;
+                              const fd = new FormData();
+                              fd.append('file', file);
+                              const res = await fetch('/api/admin/media', { method: 'POST', body: fd });
+                              const data = await res.json();
+                              if (res.ok && data.asset) {
+                                setMedia(data.media);
+                                setServices(
+                                  services.map((s) =>
+                                    s.id === svc.id ? { ...s, imageUrl: data.asset.url } : s
+                                  )
+                                );
+                              }
+                            }}
+                          />
+                        </label>
+                      </div>
+                    )}
                     <textarea
                       rows={2}
                       value={svc.description}
@@ -708,6 +981,62 @@ export function AdminDashboard({
                   </button>
                 </div>
 
+                {/* Category Manager */}
+                <div className="rounded border border-stone-200 bg-white p-5">
+                  <p className="mb-3 text-xs font-medium uppercase text-stone-500">
+                    Categorías del portfolio
+                  </p>
+                  <div className="mb-3 flex flex-wrap gap-2">
+                    {draft.portfolioCategories.map((cat) => (
+                      <span
+                        key={cat}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-stone-100 px-3 py-1 text-xs font-medium text-stone-800"
+                      >
+                        {cat}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setDraft({
+                              ...draft,
+                              portfolioCategories: draft.portfolioCategories.filter(
+                                (c) => c !== cat
+                              ),
+                            })
+                          }
+                          className="text-stone-400 hover:text-red-600"
+                          aria-label={`Eliminar categoría ${cat}`}
+                        >
+                          ×
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      placeholder="Nueva categoría (ej. Bodas)"
+                      value={newCategory}
+                      onChange={(e) => setNewCategory(e.target.value)}
+                      className="flex-1 border border-stone-300 px-3 py-1.5 text-sm"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const clean = newCategory.trim();
+                        if (!clean || draft.portfolioCategories.includes(clean)) return;
+                        setDraft({
+                          ...draft,
+                          portfolioCategories: [...draft.portfolioCategories, clean],
+                        });
+                        setNewCategory('');
+                      }}
+                      className="rounded bg-stone-900 px-4 py-1.5 text-xs font-medium text-white"
+                    >
+                      Añadir categoría
+                    </button>
+                  </div>
+                </div>
+
                 {portfolio.map((item) => (
                   <div
                     key={item.id}
@@ -726,6 +1055,23 @@ export function AdminDashboard({
                         }
                         className="flex-1 border border-stone-300 px-3 py-1.5 text-sm font-medium"
                       />
+                      <select
+                        value={item.category}
+                        onChange={(e) =>
+                          setPortfolio(
+                            portfolio.map((p) =>
+                              p.id === item.id ? { ...p, category: e.target.value } : p
+                            )
+                          )
+                        }
+                        className="border border-stone-300 px-2.5 py-1.5 text-xs"
+                      >
+                        {draft.portfolioCategories.map((cat) => (
+                          <option key={cat} value={cat}>
+                            {cat}
+                          </option>
+                        ))}
+                      </select>
                       <select
                         value={item.mediaType}
                         onChange={(e) =>
@@ -774,6 +1120,51 @@ export function AdminDashboard({
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
+                    {item.mediaType === 'image' && (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <input
+                          type="text"
+                          placeholder="URL de imagen del proyecto"
+                          value={item.mediaUrl}
+                          onChange={(e) =>
+                            setPortfolio(
+                              portfolio.map((p) =>
+                                p.id === item.id
+                                  ? { ...p, mediaUrl: e.target.value, thumbnailUrl: e.target.value }
+                                  : p
+                              )
+                            )
+                          }
+                          className="flex-1 border border-stone-300 px-3 py-1.5 text-sm"
+                        />
+                        <label className="cursor-pointer rounded bg-stone-900 px-3 py-1.5 text-xs text-white">
+                          Subir foto
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={async (e) => {
+                              const file = e.target.files?.[0];
+                              if (!file) return;
+                              const fd = new FormData();
+                              fd.append('file', file);
+                              const res = await fetch('/api/admin/media', { method: 'POST', body: fd });
+                              const data = await res.json();
+                              if (res.ok && data.asset) {
+                                setMedia(data.media);
+                                setPortfolio(
+                                  portfolio.map((p) =>
+                                    p.id === item.id
+                                      ? { ...p, mediaUrl: data.asset.url, thumbnailUrl: data.asset.url }
+                                      : p
+                                  )
+                                );
+                              }
+                            }}
+                          />
+                        </label>
+                      </div>
+                    )}
                     {item.mediaType === 'video' && (
                       <input
                         type="url"

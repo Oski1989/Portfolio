@@ -4,6 +4,7 @@ import crypto from 'crypto';
 import { NextResponse } from 'next/server';
 import { getServerSession } from '@/lib/auth';
 import { addMediaAsset, deleteMediaAsset, listMediaAssets } from '@/lib/db';
+import { getSupabaseAdmin } from '@/lib/supabase';
 
 const ALLOWED_TYPES = new Set([
   'image/jpeg',
@@ -37,17 +38,37 @@ export async function POST(request: Request) {
 
     const safeExt = path.extname(file.name).replace(/[^a-zA-Z0-9.]/g, '') || '.bin';
     const uniqueName = `${Date.now()}-${crypto.randomBytes(4).toString('hex')}${safeExt}`;
-    const uploadDir = path.join(process.cwd(), 'public', 'uploads', session.siteId);
-    fs.mkdirSync(uploadDir, { recursive: true });
-
     const buffer = Buffer.from(await file.arrayBuffer());
-    fs.writeFileSync(path.join(uploadDir, uniqueName), buffer);
+
+    let publicUrl = '';
+    const supabase = getSupabaseAdmin();
+
+    if (supabase) {
+      const storagePath = `${session.siteId}/${uniqueName}`;
+      const { error: uploadError } = await supabase.storage
+        .from('media')
+        .upload(storagePath, buffer, { contentType: file.type, upsert: false });
+
+      if (uploadError) {
+        return NextResponse.json(
+          { error: `Error al subir a Supabase Storage: ${uploadError.message}` },
+          { status: 500 }
+        );
+      }
+      const { data: urlData } = supabase.storage.from('media').getPublicUrl(storagePath);
+      publicUrl = urlData.publicUrl;
+    } else {
+      const uploadDir = path.join(process.cwd(), 'public', 'uploads', session.siteId);
+      fs.mkdirSync(uploadDir, { recursive: true });
+      fs.writeFileSync(path.join(uploadDir, uniqueName), buffer);
+      publicUrl = `/uploads/${session.siteId}/${uniqueName}`;
+    }
 
     const asset = addMediaAsset({
       id: `media-${crypto.randomUUID().slice(0, 8)}`,
       siteId: session.siteId,
       filename: file.name,
-      url: `/uploads/${session.siteId}/${uniqueName}`,
+      url: publicUrl,
       mimeType: file.type,
       sizeBytes: file.size,
       createdAt: new Date().toISOString(),

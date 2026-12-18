@@ -75,6 +75,7 @@ export interface ServiceItem {
   siteId: string;
   title: string;
   description: string;
+  mediaType?: 'image' | 'video';
   imageUrl: string;
   portfolioCategory: string;
   sortOrder: number;

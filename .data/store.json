@@ -192,8 +192,8 @@
           "Música/Videoclips"
         ]
       },
-      "updatedAt": "2026-12-18T16:39:45.436Z",
-      "publishedAt": "2026-12-18T16:39:45.436Z"
+      "updatedAt": "2026-12-18T17:43:31.927Z",
+      "publishedAt": "2026-01-18T10:00:00.000Z"
     },
     {
       "id": "site-oscar",
@@ -389,13 +389,13 @@
   ],
   "users": [
     {
-      "id": "user-18a00561",
+      "id": "user-9ca2702c",
       "siteId": "site-joana",
-      "email": "joana-test@ejemplo.local",
-      "name": "Joana Admin",
+      "email": "fusionarte.mallorca@gmail.com",
+      "name": "PRUYEBA",
       "role": "owner",
-      "passwordHash": "01f1e2893d6cb0e782de50b84fec82c8:e435981399c131538154b1cc3ed527cb34b723c4a173ab459f75881f2161d3602ffe2dc311d6e777e97021ecf62761c4745e4a905f18c747437da45f0babc7e2",
-      "createdAt": "2026-12-18T16:35:06.395Z"
+      "passwordHash": "5faa81a0ebadbcc2665e5f9baf2087f3:d4e4adccef099fb5cce04b2afb7f8bd2fd458f5368e9857b5e270755571d6ec67b4268faab68844d3a11f382e769b51a31584abba95d45673b2c0e7e591f4bc8",
+      "createdAt": "2026-12-18T17:28:22.259Z"
     }
   ],
   "services": [
@@ -548,236 +548,22 @@
       "sortOrder": 1,
       "status": "published",
       "createdAt": "2026-01-15T10:00:00.000Z"
+    },
+    {
+      "id": "pf-1797615444417",
+      "title": "Nuevo proyecto",
+      "description": "Descripción del proyecto.",
+      "category": "Marcas/RRSS",
+      "mediaType": "image",
+      "mediaUrl": "",
+      "thumbnailUrl": "",
+      "sortOrder": 6,
+      "status": "draft",
+      "createdAt": "2026-12-18T17:37:24.417Z",
+      "siteId": "site-joana"
     }
   ],
   "media": [],
-  "versions": [
-    {
-      "id": "ver-a41295eb",
-      "siteId": "site-joana",
-      "versionNumber": 2,
-      "label": "Versión 2",
-      "snapshot": {
-        "identity": {
-          "brandName": "Joana Garcia",
-          "profession": "Creadora audiovisual",
-          "tagline": "Narrativa visual, dirección de fotografía y piezas audiovisuales con sensibilidad editorial y cinematográfica.",
-          "logoUrl": "",
-          "faviconUrl": "",
-          "preset": "editorial-warm",
-          "colors": {
-            "background": "#F8F6F2",
-            "surface": "#EFECE6",
-            "text": "#1A1918",
-            "muted": "#6E655F",
-            "accent": "#8C7A6B",
-            "buttonBg": "#1A1918",
-            "buttonText": "#F8F6F2"
-          },
-          "typography": {
-            "headingFont": "cormorant",
-            "bodyFont": "jakarta",
-            "headingScale": "editorial",
-            "spacing": "airy"
-          },
-          "buttonStyle": "sharp"
-        },
-        "sections": [
-          {
-            "id": "hero",
-            "type": "hero",
-            "enabled": true,
-            "order": 1,
-            "title": "Joana Garcia",
-            "subtitle": "Creadora audiovisual",
-            "description": "Narrativa visual, dirección de fotografía y piezas audiovisuales con sensibilidad editorial y cinematográfica.",
-            "imageUrl": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221200%22%20height%3D%22900%22%20viewBox%3D%220%200%201200%20900%22%3E%0A%20%20%20%20%3Crect%20width%3D%221200%22%20height%3D%22900%22%20fill%3D%22%23E8E2D8%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%2248%22%20y%3D%2248%22%20width%3D%221104%22%20height%3D%22804%22%20fill%3D%22none%22%20stroke%3D%22%231A1918%22%20stroke-opacity%3D%220.18%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22600%22%20y%3D%22435%22%20text-anchor%3D%22middle%22%20font-family%3D%22Georgia%2C%20serif%22%20font-size%3D%2230%22%20fill%3D%22%231A1918%22%20fill-opacity%3D%220.72%22%3ERetrato%20editorial%20de%20Joana%20Garcia%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22600%22%20y%3D%22485%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2216%22%20letter-spacing%3D%223%22%20fill%3D%22%231A1918%22%20fill-opacity%3D%220.45%22%3EPLACEHOLDER%20%E2%80%94%20SUSTITUIR%20POR%20MATERIAL%20REAL%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E",
-            "imageAlt": "Retrato editorial de Joana Garcia (placeholder)",
-            "primaryCtaLabel": "Explorar trabajos",
-            "primaryCtaHref": "#portfolio",
-            "secondaryCtaLabel": "Ver servicios",
-            "secondaryCtaHref": "#servicios"
-          },
-          {
-            "id": "services",
-            "type": "services",
-            "enabled": true,
-            "order": 2,
-            "title": "Servicios",
-            "subtitle": "Dirección creativa y producción audiovisual adaptada a cada historia."
-          },
-          {
-            "id": "portfolio",
-            "type": "portfolio",
-            "enabled": true,
-            "order": 3,
-            "title": "Portfolio",
-            "subtitle": "Selección de proyectos audiovisuales por categoría."
-          },
-          {
-            "id": "contact",
-            "type": "contact",
-            "enabled": true,
-            "order": 4,
-            "title": "Contacto",
-            "subtitle": "Cuéntame tu proyecto y diseñaremos la propuesta visual adecuada."
-          }
-        ],
-        "contact": {
-          "email": "contacto@joanagarcia.placeholder",
-          "phone": "+34 000 000 000 (placeholder)",
-          "location": "España (ubicacion configurable)",
-          "instagram": "https://instagram.com/",
-          "otherSocials": [],
-          "formEnabled": true,
-          "recipientEmail": "",
-          "legalText": "© 2026 Joana Garcia. Todos los derechos reservados."
-        },
-        "seo": {
-          "title": "Joana Garcia — Creadora audiovisual",
-          "description": "Portfolio audiovisual de Joana Garcia: contenido para marcas, bodas, comuniones, videoclips y cobertura de eventos.",
-          "ogImage": "",
-          "indexable": true,
-          "structuredDataType": "Person"
-        },
-        "portfolioCategories": [
-          "Marcas/RRSS",
-          "Bodas",
-          "Comuniones",
-          "Eventos",
-          "Música/Videoclips"
-        ]
-      },
-      "createdBy": "joana-test@ejemplo.local",
-      "createdAt": "2026-12-18T16:39:45.436Z"
-    },
-    {
-      "id": "ver-02f2ad48",
-      "siteId": "site-joana",
-      "versionNumber": 1,
-      "label": "Versión 1",
-      "snapshot": {
-        "identity": {
-          "brandName": "Joana Garcia",
-          "profession": "Creadora audiovisual",
-          "tagline": "Narrativa visual, dirección de fotografía y piezas audiovisuales con sensibilidad editorial y cinematográfica.",
-          "logoUrl": "",
-          "faviconUrl": "",
-          "preset": "editorial-warm",
-          "colors": {
-            "background": "#F8F6F2",
-            "surface": "#EFECE6",
-            "text": "#1A1918",
-            "muted": "#6E655F",
-            "accent": "#8C7A6B",
-            "buttonBg": "#1A1918",
-            "buttonText": "#F8F6F2"
-          },
-          "typography": {
-            "headingFont": "cormorant",
-            "bodyFont": "jakarta",
-            "headingScale": "editorial",
-            "spacing": "airy"
-          },
-          "buttonStyle": "sharp"
-        },
-        "sections": [
-          {
-            "id": "hero",
-            "type": "hero",
-            "enabled": true,
-            "order": 1,
-            "title": "Joana Garcia",
-            "subtitle": "Creadora audiovisual",
-            "description": "Narrativa visual, dirección de fotografía y piezas audiovisuales con sensibilidad editorial y cinematográfica.",
-            "imageUrl": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221200%22%20height%3D%22900%22%20viewBox%3D%220%200%201200%20900%22%3E%0A%20%20%20%20%3Crect%20width%3D%221200%22%20height%3D%22900%22%20fill%3D%22%23E8E2D8%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%2248%22%20y%3D%2248%22%20width%3D%221104%22%20height%3D%22804%22%20fill%3D%22none%22%20stroke%3D%22%231A1918%22%20stroke-opacity%3D%220.18%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22600%22%20y%3D%22435%22%20text-anchor%3D%22middle%22%20font-family%3D%22Georgia%2C%20serif%22%20font-size%3D%2230%22%20fill%3D%22%231A1918%22%20fill-opacity%3D%220.72%22%3ERetrato%20editorial%20de%20Joana%20Garcia%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22600%22%20y%3D%22485%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2216%22%20letter-spacing%3D%223%22%20fill%3D%22%231A1918%22%20fill-opacity%3D%220.45%22%3EPLACEHOLDER%20%E2%80%94%20SUSTITUIR%20POR%20MATERIAL%20REAL%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E",
-            "imageAlt": "Retrato editorial de Joana Garcia (placeholder)",
-            "primaryCtaLabel": "Explorar trabajos",
-            "primaryCtaHref": "#portfolio",
-            "secondaryCtaLabel": "Ver servicios",
-            "secondaryCtaHref": "#servicios"
-          },
-          {
-            "id": "services",
-            "type": "services",
-            "enabled": true,
-            "order": 2,
-            "title": "Servicios",
-            "subtitle": "Dirección creativa y producción audiovisual adaptada a cada historia."
-          },
-          {
-            "id": "portfolio",
-            "type": "portfolio",
-            "enabled": true,
-            "order": 3,
-            "title": "Portfolio",
-            "subtitle": "Selección de proyectos audiovisuales por categoría."
-          },
-          {
-            "id": "contact",
-            "type": "contact",
-            "enabled": true,
-            "order": 4,
-            "title": "Contacto",
-            "subtitle": "Cuéntame tu proyecto y diseñaremos la propuesta visual adecuada."
-          }
-        ],
-        "contact": {
-          "email": "contacto@joanagarcia.placeholder",
-          "phone": "+34 000 000 000 (placeholder)",
-          "location": "España (ubicacion configurable)",
-          "instagram": "https://instagram.com/",
-          "otherSocials": [],
-          "formEnabled": true,
-          "recipientEmail": "",
-          "legalText": "© 2026 Joana Garcia. Todos los derechos reservados."
-        },
-        "seo": {
-          "title": "Joana Garcia — Creadora audiovisual",
-          "description": "Portfolio audiovisual de Joana Garcia: contenido para marcas, bodas, comuniones, videoclips y cobertura de eventos.",
-          "ogImage": "",
-          "indexable": true,
-          "structuredDataType": "Person"
-        },
-        "portfolioCategories": [
-          "Marcas/RRSS",
-          "Bodas",
-          "Comuniones",
-          "Eventos",
-          "Música/Videoclips"
-        ]
-      },
-      "createdBy": "joana-test@ejemplo.local",
-      "createdAt": "2026-12-18T16:39:00.085Z"
-    }
-  ],
-  "contacts": [
-    {
-      "siteId": "site-joana",
-      "name": "Cliente Test",
-      "email": "cliente@ejemplo.com",
-      "serviceType": "Contenido para redes sociales y marcas",
-      "message": "Consulta de prueba para boda.",
-      "id": "msg-7b052990",
-      "createdAt": "2026-12-18T16:39:42.415Z"
-    },
-    {
-      "siteId": "site-joana",
-      "name": "Cliente Test",
-      "email": "cliente@ejemplo.com",
-      "serviceType": "Contenido para redes sociales y marcas",
-      "message": "Consulta de prueba para boda.",
-      "id": "msg-3cd36619",
-      "createdAt": "2026-12-18T16:38:57.080Z"
-    },
-    {
-      "siteId": "site-joana",
-      "name": "Cliente Test",
-      "email": "cliente@ejemplo.com",
-      "serviceType": "Contenido para redes sociales y marcas",
-      "message": "Consulta de prueba para boda.",
-      "id": "msg-92ddef7a",
-      "createdAt": "2026-12-18T16:38:02.405Z"
-    }
-  ]
+  "versions": [],
+  "contacts": []
 }

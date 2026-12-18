@@ -17,6 +17,7 @@ export async function POST(request: Request) {
       id: body.id || `svc-${Date.now()}`,
       title: String(body.title || '').trim(),
       description: String(body.description || '').trim(),
+      mediaType: body.mediaType === 'video' ? 'video' : 'image',
       imageUrl: String(body.imageUrl || ''),
       portfolioCategory: String(body.portfolioCategory || ''),
       sortOrder: Number(body.sortOrder ?? 0),
