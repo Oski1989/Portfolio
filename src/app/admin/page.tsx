@@ -9,6 +9,7 @@ import {
   listServices,
   listSiteVersions,
 } from '@/lib/db';
+import { isSupabaseConfigured } from '@/lib/supabase';
 import { AdminDashboard } from '@/components/admin/AdminDashboard';
 
 export const dynamic = 'force-dynamic';
@@ -34,6 +35,7 @@ export default async function AdminPage() {
       initialVersions={listSiteVersions(site.id)}
       initialContacts={listContactSubmissions(site.id)}
       user={{ email: session.email, name: session.name }}
+      supabaseConnected={isSupabaseConfigured()}
     />
   );
 }

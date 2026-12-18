@@ -56,6 +56,7 @@ interface AdminDashboardProps {
   initialVersions: SiteVersion[];
   initialContacts: ContactSubmission[];
   user: { email: string; name: string };
+  supabaseConnected?: boolean;
 }
 
 export function AdminDashboard({
@@ -66,6 +67,7 @@ export function AdminDashboard({
   initialVersions,
   initialContacts,
   user,
+  supabaseConnected = false,
 }: AdminDashboardProps) {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<TabKey>('inicio');
@@ -133,6 +135,8 @@ export function AdminDashboard({
         setSite(data.site);
         setVersions(data.versions);
         setStatusMessage('Cambios publicados correctamente.');
+      } else {
+        setStatusMessage(data.error || 'Error al publicar cambios.');
       }
     } finally {
       setPublishing(false);
@@ -329,6 +333,15 @@ export function AdminDashboard({
                 : saveState === 'saving'
                 ? 'Guardando...'
                 : 'Cambios pendientes'}
+            </span>
+            <span
+              className={`rounded px-2 py-0.5 text-[11px] font-medium ${
+                supabaseConnected
+                  ? 'bg-emerald-50 text-emerald-700'
+                  : 'bg-amber-50 text-amber-700'
+              }`}
+            >
+              {supabaseConnected ? 'Supabase conectado' : 'Modo local (sin Supabase)'}
             </span>
             {statusMessage && (
               <span className="ml-2 rounded bg-emerald-50 px-2.5 py-1 text-emerald-700">
