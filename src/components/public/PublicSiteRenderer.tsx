@@ -1,7 +1,16 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { Menu, X, Play, ArrowUpRight, Mail, MapPin, Phone, Globe } from 'lucide-react';
+import {
+  Menu,
+  X,
+  Play,
+  ArrowRight,
+  Mail,
+  MapPin,
+  Phone,
+  Globe,
+} from 'lucide-react';
 import type { PortfolioItem, ServiceItem, SiteContentData } from '@/lib/types';
 
 interface PublicSiteRendererProps {
@@ -11,6 +20,8 @@ interface PublicSiteRendererProps {
   portfolio: PortfolioItem[];
   isPreview?: boolean;
 }
+
+type ViewTab = 'inicio' | 'servicios' | 'portfolio' | 'contacto';
 
 const HEADING_FONT_MAP: Record<SiteContentData['identity']['typography']['headingFont'], string> = {
   cormorant: 'var(--font-cormorant), Georgia, serif',
@@ -52,26 +63,26 @@ export function PublicSiteRenderer({
   isPreview = false,
 }: PublicSiteRendererProps) {
   const { identity, sections, contact, portfolioCategories } = content;
+  const [activeView, setActiveView] = useState<ViewTab>('inicio');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState<string>('Todos');
   const [selectedItem, setSelectedItem] = useState<PortfolioItem | null>(null);
 
-  // Contact form state
   const [formState, setFormState] = useState({
     name: '',
     email: '',
     phone: '',
     serviceType: services[0]?.title || '',
     message: '',
-    websiteUrl: '', // honeypot
+    websiteUrl: '',
   });
   const [formStatus, setFormStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [formFeedback, setFormFeedback] = useState('');
 
-  const orderedSections = useMemo(
-    () => [...sections].filter((s) => s.enabled).sort((a, b) => a.order - b.order),
-    [sections]
-  );
+  const heroSection = sections.find((s) => s.type === 'hero');
+  const servicesSection = sections.find((s) => s.type === 'services');
+  const portfolioSection = sections.find((s) => s.type === 'portfolio');
+  const contactSection = sections.find((s) => s.type === 'contact');
 
   const filteredPortfolio = useMemo(() => {
     if (activeCategory === 'Todos') return portfolio;
@@ -85,15 +96,22 @@ export function PublicSiteRenderer({
       ? '0.375rem'
       : '0px';
 
-  const sectionPadding =
-    identity.typography.spacing === 'airy'
-      ? 'py-24 md:py-32'
-      : identity.typography.spacing === 'compact'
-      ? 'py-14 md:py-20'
-      : 'py-20 md:py-28';
-
   const headingFont = HEADING_FONT_MAP[identity.typography.headingFont];
   const bodyFont = BODY_FONT_MAP[identity.typography.bodyFont];
+
+  const initials = identity.brandName
+    .split(' ')
+    .map((w) => w[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
+  function navigateTo(view: ViewTab, category?: string) {
+    if (category) setActiveCategory(category);
+    setActiveView(view);
+    setMobileMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 
   async function handleContactSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -108,10 +126,7 @@ export function PublicSiteRenderer({
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          siteId,
-          ...formState,
-        }),
+        body: JSON.stringify({ siteId, ...formState }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -135,11 +150,12 @@ export function PublicSiteRenderer({
     }
   }
 
-  function handleServiceExplore(category: string) {
-    setActiveCategory(category || 'Todos');
-    const el = document.getElementById('portfolio');
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
-  }
+  const navLinks: { key: ViewTab; label: string }[] = [
+    { key: 'inicio', label: 'Inicio' },
+    { key: 'servicios', label: 'Servicios' },
+    { key: 'portfolio', label: 'Portfolio' },
+    { key: 'contacto', label: 'Contacto' },
+  ];
 
   return (
     <div
@@ -148,27 +164,26 @@ export function PublicSiteRenderer({
         color: identity.colors.text,
         fontFamily: bodyFont,
       }}
-      className="min-h-screen overflow-x-hidden transition-colors duration-300"
+      className="flex min-h-screen flex-col overflow-x-hidden transition-colors duration-300"
     >
-      {isPreview && (
-        <div className="sticky top-0 z-50 bg-amber-900 text-amber-50 text-xs tracking-widest uppercase py-2 px-4 text-center">
-          Modo previsualización privada — Cambios aún no publicados
-        </div>
-      )}
-
-      {/* Header */}
+      {/* Fixed Header — always positioned at top */}
       <header
         style={{
-          borderColor: `${identity.colors.text}18`,
-          backgroundColor: `${identity.colors.background}E6`,
+          borderColor: `${identity.colors.text}14`,
+          backgroundColor: `${identity.colors.background}F2`,
         }}
-        className="sticky top-0 z-40 border-b backdrop-blur-md"
+        className="fixed left-0 right-0 top-0 z-50 border-b backdrop-blur-md"
       >
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5 md:px-12">
-          <a
-            href="#inicio"
-            style={{ fontFamily: headingFont }}
-            className="flex items-center gap-3 text-2xl font-medium tracking-tight"
+        {isPreview && (
+          <div className="bg-amber-900 px-4 py-1.5 text-center text-[11px] uppercase tracking-widest text-amber-50">
+            Modo previsualización privada — Cambios aún no publicados
+          </div>
+        )}
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4 md:px-12">
+          <button
+            type="button"
+            onClick={() => navigateTo('inicio')}
+            className="flex items-center gap-3 text-left"
           >
             {identity.logoUrl ? (
               <img
@@ -176,23 +191,38 @@ export function PublicSiteRenderer({
                 alt={identity.brandName}
                 className="h-8 w-auto object-contain"
               />
-            ) : null}
-            <span>{identity.brandName}</span>
-          </a>
+            ) : (
+              <span
+                style={{ fontFamily: headingFont }}
+                className="text-2xl font-normal tracking-tight"
+              >
+                {initials}
+              </span>
+            )}
+            <span className="text-xs font-medium uppercase tracking-[0.22em]">
+              {identity.brandName}
+            </span>
+          </button>
 
-          <nav className="hidden items-center gap-9 text-sm tracking-wide md:flex">
-            <a href="#inicio" className="opacity-80 transition-opacity hover:opacity-100">
-              Inicio
-            </a>
-            <a href="#servicios" className="opacity-80 transition-opacity hover:opacity-100">
-              Servicios
-            </a>
-            <a href="#portfolio" className="opacity-80 transition-opacity hover:opacity-100">
-              Portfolio
-            </a>
-            <a href="#contacto" className="opacity-80 transition-opacity hover:opacity-100">
-              Contacto
-            </a>
+          <nav className="hidden items-center gap-8 text-sm md:flex">
+            {navLinks.map((item) => {
+              const isActive = activeView === item.key;
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => navigateTo(item.key)}
+                  style={{
+                    borderColor: isActive ? identity.colors.text : 'transparent',
+                  }}
+                  className={`border-b-2 pb-1 transition-opacity ${
+                    isActive ? 'font-medium opacity-100' : 'opacity-70 hover:opacity-100'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
           </nav>
 
           <button
@@ -207,516 +237,438 @@ export function PublicSiteRenderer({
 
         {mobileMenuOpen && (
           <nav
-            style={{ borderColor: `${identity.colors.text}18` }}
-            className="border-t px-6 py-6 md:hidden"
+            style={{ borderColor: `${identity.colors.text}14` }}
+            className="border-t px-6 py-5 md:hidden"
           >
-            <div className="flex flex-col gap-5 text-base">
-              <a href="#inicio" onClick={() => setMobileMenuOpen(false)}>
-                Inicio
-              </a>
-              <a href="#servicios" onClick={() => setMobileMenuOpen(false)}>
-                Servicios
-              </a>
-              <a href="#portfolio" onClick={() => setMobileMenuOpen(false)}>
-                Portfolio
-              </a>
-              <a href="#contacto" onClick={() => setMobileMenuOpen(false)}>
-                Contacto
-              </a>
+            <div className="flex flex-col gap-4 text-sm">
+              {navLinks.map((item) => (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => navigateTo(item.key)}
+                  className={`text-left ${
+                    activeView === item.key ? 'font-semibold' : 'opacity-75'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
             </div>
           </nav>
         )}
       </header>
 
-      <main>
-        {orderedSections.map((section) => {
-          if (section.type === 'hero') {
-            return (
-              <section
-                key={section.id}
-                id="inicio"
-                className="mx-auto max-w-7xl px-6 py-16 md:px-12 md:py-24"
-              >
-                <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
-                  <div className="order-2 lg:order-1 lg:col-span-6">
-                    <p
-                      style={{ color: identity.colors.muted }}
-                      className="mb-4 text-xs font-medium uppercase tracking-[0.22em]"
-                    >
-                      {section.subtitle || identity.profession}
-                    </p>
-                    <h1
-                      style={{ fontFamily: headingFont }}
-                      className="mb-6 text-5xl font-normal leading-[1.06] tracking-tight sm:text-6xl lg:text-7xl"
-                    >
-                      {section.title || identity.brandName}
-                    </h1>
-                    <p
-                      style={{ color: identity.colors.muted }}
-                      className="mb-10 max-w-lg text-base leading-relaxed md:text-lg"
-                    >
-                      {section.description || identity.tagline}
-                    </p>
-                    <div className="flex flex-wrap items-center gap-4">
-                      {section.primaryCtaLabel && (
-                        <a
-                          href={section.primaryCtaHref || '#portfolio'}
-                          style={{
-                            backgroundColor: identity.colors.buttonBg,
-                            color: identity.colors.buttonText,
-                            borderRadius: buttonRadius,
-                          }}
-                          className="inline-flex items-center gap-2 px-7 py-3.5 text-sm font-medium tracking-wide transition-opacity hover:opacity-90"
-                        >
-                          {section.primaryCtaLabel}
-                          <ArrowUpRight className="h-4 w-4" />
-                        </a>
-                      )}
-                      {section.secondaryCtaLabel && (
-                        <a
-                          href={section.secondaryCtaHref || '#servicios'}
-                          style={{
-                            borderColor: `${identity.colors.text}35`,
-                            borderRadius: buttonRadius,
-                          }}
-                          className="inline-flex items-center border px-7 py-3.5 text-sm font-medium tracking-wide transition-colors hover:opacity-80"
-                        >
-                          {section.secondaryCtaLabel}
-                        </a>
-                      )}
-                    </div>
-                  </div>
+      {/* Main Content Area (offset for fixed header) */}
+      <main className={`flex-1 ${isPreview ? 'pt-24' : 'pt-16'}`}>
+        {/* VIEW 1: INICIO */}
+        {activeView === 'inicio' && (
+          <section className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-7xl items-center px-6 py-10 md:px-12">
+            <div className="grid w-full items-center gap-10 lg:grid-cols-12 lg:gap-14">
+              <div className="lg:col-span-6">
+                <div
+                  style={{ backgroundColor: identity.colors.surface }}
+                  className="relative aspect-[4/3] w-full overflow-hidden lg:aspect-[5/4]"
+                >
+                  {heroSection?.imageUrl ? (
+                    <img
+                      src={heroSection.imageUrl}
+                      alt={heroSection.imageAlt || identity.brandName}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : null}
+                </div>
+              </div>
 
-                  <div className="order-1 lg:order-2 lg:col-span-6">
+              <div className="lg:col-span-6">
+                <h1
+                  style={{ fontFamily: headingFont }}
+                  className="mb-3 text-5xl font-normal leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl"
+                >
+                  {heroSection?.title || identity.brandName}
+                </h1>
+                <p
+                  style={{ color: identity.colors.muted }}
+                  className="mb-6 text-xs font-medium uppercase tracking-[0.28em]"
+                >
+                  {heroSection?.subtitle || identity.profession}
+                </p>
+                <div
+                  style={{ backgroundColor: `${identity.colors.text}30` }}
+                  className="mb-6 h-px w-12"
+                />
+                <p
+                  style={{ color: identity.colors.muted }}
+                  className="mb-8 max-w-lg text-base leading-relaxed"
+                >
+                  {heroSection?.description || identity.tagline}
+                </p>
+                <div className="flex flex-wrap items-center gap-4">
+                  <button
+                    type="button"
+                    onClick={() => navigateTo('portfolio')}
+                    style={{
+                      backgroundColor: identity.colors.buttonBg,
+                      color: identity.colors.buttonText,
+                      borderRadius: buttonRadius,
+                    }}
+                    className="inline-flex items-center gap-2.5 px-6 py-3.5 text-xs font-medium uppercase tracking-[0.16em] transition-opacity hover:opacity-90"
+                  >
+                    {heroSection?.primaryCtaLabel || 'Ver portfolio'}
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigateTo('servicios')}
+                    style={{
+                      borderColor: `${identity.colors.text}35`,
+                      borderRadius: buttonRadius,
+                    }}
+                    className="inline-flex items-center border px-6 py-3.5 text-xs font-medium uppercase tracking-[0.16em] transition-opacity hover:opacity-75"
+                  >
+                    {heroSection?.secondaryCtaLabel || 'Mis servicios'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* VIEW 2: SERVICIOS */}
+        {activeView === 'servicios' && (
+          <section className="mx-auto max-w-7xl px-6 py-16 md:px-12 md:py-24">
+            <div className="mb-14 text-center">
+              <p
+                style={{ color: identity.colors.muted }}
+                className="mb-2 text-xs font-medium uppercase tracking-[0.25em]"
+              >
+                {servicesSection?.title || 'Servicios'}
+              </p>
+              <h2
+                style={{ fontFamily: headingFont }}
+                className="text-4xl font-normal tracking-tight md:text-5xl"
+              >
+                {servicesSection?.subtitle || '¿Qué puedo hacer por ti?'}
+              </h2>
+            </div>
+
+            <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-5">
+              {services.map((service) => (
+                <article
+                  key={service.id}
+                  style={{ borderColor: `${identity.colors.text}14` }}
+                  className="flex flex-col border-t pt-6 text-center"
+                >
+                  {service.imageUrl && (
                     <div
                       style={{ backgroundColor: identity.colors.surface }}
-                      className="relative aspect-[4/5] w-full overflow-hidden"
+                      className="mb-5 aspect-[4/3] w-full overflow-hidden"
                     >
-                      {section.imageUrl ? (
-                        <img
-                          src={section.imageUrl}
-                          alt={section.imageAlt || identity.brandName}
-                          className="h-full w-full object-cover transition-transform duration-700 hover:scale-[1.02]"
-                        />
-                      ) : null}
+                      <img
+                        src={service.imageUrl}
+                        alt={service.title}
+                        loading="lazy"
+                        className="h-full w-full object-cover"
+                      />
                     </div>
-                  </div>
-                </div>
-              </section>
-            );
-          }
-
-          if (section.type === 'services') {
-            return (
-              <section
-                key={section.id}
-                id="servicios"
-                style={{ backgroundColor: identity.colors.surface }}
-                className={sectionPadding}
-              >
-                <div className="mx-auto max-w-7xl px-6 md:px-12">
-                  <div className="mb-14 max-w-2xl">
-                    <h2
-                      style={{ fontFamily: headingFont }}
-                      className="mb-4 text-4xl font-normal tracking-tight md:text-5xl"
+                  )}
+                  <h3 className="mb-2 text-sm font-semibold tracking-wide">{service.title}</h3>
+                  <p
+                    style={{ color: identity.colors.muted }}
+                    className="mb-4 flex-1 text-xs leading-relaxed"
+                  >
+                    {service.description}
+                  </p>
+                  {service.portfolioCategory && (
+                    <button
+                      type="button"
+                      onClick={() => navigateTo('portfolio', service.portfolioCategory)}
+                      className="mx-auto text-[11px] font-medium uppercase tracking-[0.16em] underline underline-offset-4 opacity-75 hover:opacity-100"
                     >
-                      {section.title}
-                    </h2>
-                    {section.subtitle && (
-                      <p style={{ color: identity.colors.muted }} className="text-base md:text-lg">
-                        {section.subtitle}
-                      </p>
-                    )}
-                  </div>
+                      Ver trabajos
+                    </button>
+                  )}
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
 
-                  <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-3">
-                    {services.map((service) => (
-                      <article key={service.id} className="group flex flex-col">
-                        <div
-                          style={{ backgroundColor: identity.colors.background }}
-                          className="mb-5 aspect-[4/3] w-full overflow-hidden"
-                        >
-                          {service.imageUrl ? (
-                            <img
-                              src={service.imageUrl}
-                              alt={service.title}
-                              loading="lazy"
-                              className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-                            />
-                          ) : null}
-                        </div>
-                        <h3
-                          style={{ fontFamily: headingFont }}
-                          className="mb-2 text-2xl font-normal"
-                        >
-                          {service.title}
-                        </h3>
-                        <p
-                          style={{ color: identity.colors.muted }}
-                          className="mb-4 flex-1 text-sm leading-relaxed"
-                        >
-                          {service.description}
-                        </p>
-                        {service.portfolioCategory && (
-                          <button
-                            type="button"
-                            onClick={() => handleServiceExplore(service.portfolioCategory)}
-                            className="inline-flex items-center gap-1.5 self-start text-xs font-medium uppercase tracking-[0.15em] opacity-80 transition-opacity hover:opacity-100"
-                          >
-                            Ver trabajos
-                            <ArrowUpRight className="h-3.5 w-3.5" />
-                          </button>
-                        )}
-                      </article>
-                    ))}
-                  </div>
-                </div>
-              </section>
-            );
-          }
+        {/* VIEW 3: PORTFOLIO */}
+        {activeView === 'portfolio' && (
+          <section className="mx-auto max-w-7xl px-6 py-16 md:px-12 md:py-24">
+            <div className="mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+              <div>
+                <p
+                  style={{ color: identity.colors.muted }}
+                  className="mb-2 text-xs font-medium uppercase tracking-[0.25em]"
+                >
+                  {portfolioSection?.title || 'Portfolio'}
+                </p>
+                <h2
+                  style={{ fontFamily: headingFont }}
+                  className="text-4xl font-normal tracking-tight md:text-5xl"
+                >
+                  {portfolioSection?.subtitle || 'Trabajos destacados'}
+                </h2>
+              </div>
 
-          if (section.type === 'portfolio') {
-            const categories = ['Todos', ...portfolioCategories];
-            return (
-              <section key={section.id} id="portfolio" className={sectionPadding}>
-                <div className="mx-auto max-w-7xl px-6 md:px-12">
-                  <div className="mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-                    <div>
-                      <h2
-                        style={{ fontFamily: headingFont }}
-                        className="mb-3 text-4xl font-normal tracking-tight md:text-5xl"
-                      >
-                        {section.title}
-                      </h2>
-                      {section.subtitle && (
-                        <p style={{ color: identity.colors.muted }} className="text-base">
-                          {section.subtitle}
-                        </p>
+              <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filtrar portfolio">
+                {['Todos', ...portfolioCategories].map((cat) => {
+                  const isActive = activeCategory === cat;
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => setActiveCategory(cat)}
+                      style={{
+                        backgroundColor: isActive ? identity.colors.buttonBg : 'transparent',
+                        color: isActive ? identity.colors.buttonText : identity.colors.text,
+                        borderColor: `${identity.colors.text}28`,
+                      }}
+                      className="rounded-full border px-4 py-1.5 text-xs font-medium transition-colors"
+                    >
+                      {cat}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {filteredPortfolio.length === 0 ? (
+              <p style={{ color: identity.colors.muted }} className="py-12 text-sm">
+                No hay proyectos publicados en esta categoría todavía.
+              </p>
+            ) : (
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                {filteredPortfolio.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setSelectedItem(item)}
+                    className="group text-left"
+                  >
+                    <div
+                      style={{ backgroundColor: identity.colors.surface }}
+                      className="relative mb-3 aspect-video w-full overflow-hidden rounded"
+                    >
+                      <img
+                        src={item.thumbnailUrl || item.mediaUrl}
+                        alt={item.title}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                      />
+                      {item.mediaType === 'video' && (
+                        <span className="absolute inset-0 flex items-center justify-center bg-black/25">
+                          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black/75 text-white">
+                            <Play className="h-4 w-4 fill-current" />
+                          </span>
+                        </span>
                       )}
                     </div>
-
-                    <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filtrar portfolio">
-                      {categories.map((cat) => {
-                        const isActive = activeCategory === cat;
-                        return (
-                          <button
-                            key={cat}
-                            type="button"
-                            role="tab"
-                            aria-selected={isActive}
-                            onClick={() => setActiveCategory(cat)}
-                            style={{
-                              backgroundColor: isActive ? identity.colors.buttonBg : 'transparent',
-                              color: isActive ? identity.colors.buttonText : identity.colors.text,
-                              borderColor: `${identity.colors.text}28`,
-                              borderRadius: buttonRadius,
-                            }}
-                            className="border px-4 py-2 text-xs font-medium tracking-wide transition-colors"
-                          >
-                            {cat}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {filteredPortfolio.length === 0 ? (
-                    <p style={{ color: identity.colors.muted }} className="py-12 text-sm">
-                      No hay proyectos publicados en esta categoría todavía.
+                    <h3 className="text-sm font-semibold">{item.title}</h3>
+                    <p style={{ color: identity.colors.muted }} className="text-xs">
+                      {item.category}
                     </p>
-                  ) : (
-                    <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-                      {filteredPortfolio.map((item) => (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => setSelectedItem(item)}
-                          className="group text-left"
-                        >
-                          <div
-                            style={{ backgroundColor: identity.colors.surface }}
-                            className="relative mb-4 aspect-[4/3] w-full overflow-hidden"
-                          >
-                            <img
-                              src={item.thumbnailUrl || item.mediaUrl}
-                              alt={item.title}
-                              loading="lazy"
-                              className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-                            />
-                            {item.mediaType === 'video' && (
-                              <span className="absolute inset-0 flex items-center justify-center bg-black/25">
-                                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white/90 text-black">
-                                  <Play className="h-5 w-5 fill-current" />
-                                </span>
-                              </span>
-                            )}
-                          </div>
-                          <p
-                            style={{ color: identity.colors.muted }}
-                            className="mb-1 text-xs uppercase tracking-[0.15em]"
-                          >
-                            {item.category}
-                          </p>
-                          <h3
-                            style={{ fontFamily: headingFont }}
-                            className="mb-1 text-xl font-normal"
-                          >
-                            {item.title}
-                          </h3>
-                          <p
-                            style={{ color: identity.colors.muted }}
-                            className="line-clamp-2 text-sm"
-                          >
-                            {item.description}
-                          </p>
-                        </button>
-                      ))}
+                  </button>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* VIEW 4: CONTACTO */}
+        {activeView === 'contacto' && (
+          <section className="mx-auto max-w-7xl px-6 py-16 md:px-12 md:py-24">
+            <div className="grid items-start gap-12 md:grid-cols-12">
+              <div className="md:col-span-5">
+                <p
+                  style={{ color: identity.colors.muted }}
+                  className="mb-2 text-xs font-medium uppercase tracking-[0.25em]"
+                >
+                  {contactSection?.title || 'Contacto'}
+                </p>
+                <h2
+                  style={{ fontFamily: headingFont }}
+                  className="mb-4 text-4xl font-normal tracking-tight md:text-5xl"
+                >
+                  Hablemos de tu proyecto
+                </h2>
+                {contactSection?.subtitle && (
+                  <p
+                    style={{ color: identity.colors.muted }}
+                    className="mb-8 text-sm leading-relaxed"
+                  >
+                    {contactSection.subtitle}
+                  </p>
+                )}
+
+                <div className="space-y-4 text-sm">
+                  {contact.email && (
+                    <div className="flex items-center gap-3">
+                      <Mail className="h-4 w-4 opacity-70" />
+                      <a href={`mailto:${contact.email}`} className="hover:underline">
+                        {contact.email}
+                      </a>
+                    </div>
+                  )}
+                  {contact.phone && (
+                    <div className="flex items-center gap-3">
+                      <Phone className="h-4 w-4 opacity-70" />
+                      <span>{contact.phone}</span>
+                    </div>
+                  )}
+                  {contact.location && (
+                    <div className="flex items-center gap-3">
+                      <MapPin className="h-4 w-4 opacity-70" />
+                      <span>{contact.location}</span>
+                    </div>
+                  )}
+                  {contact.instagram && (
+                    <div className="flex items-center gap-3">
+                      <Globe className="h-4 w-4 opacity-70" />
+                      <a
+                        href={contact.instagram}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="hover:underline"
+                      >
+                        Instagram
+                      </a>
                     </div>
                   )}
                 </div>
-              </section>
-            );
-          }
+              </div>
 
-          if (section.type === 'contact') {
-            return (
-              <section
-                key={section.id}
-                id="contacto"
+              <div
                 style={{ backgroundColor: identity.colors.surface }}
-                className={sectionPadding}
+                className="rounded p-6 md:col-span-7 md:p-10"
               >
-                <div className="mx-auto grid max-w-7xl gap-12 px-6 md:grid-cols-12 md:px-12">
-                  <div className="md:col-span-5">
-                    <h2
-                      style={{ fontFamily: headingFont }}
-                      className="mb-4 text-4xl font-normal tracking-tight md:text-5xl"
+                <h3
+                  style={{ fontFamily: headingFont }}
+                  className="mb-6 text-2xl font-normal"
+                >
+                  Solicita tu presupuesto
+                </h3>
+                {contact.formEnabled && (
+                  <form onSubmit={handleContactSubmit} className="space-y-4">
+                    <input
+                      type="text"
+                      name="websiteUrl"
+                      value={formState.websiteUrl}
+                      onChange={(e) =>
+                        setFormState({ ...formState, websiteUrl: e.target.value })
+                      }
+                      tabIndex={-1}
+                      autoComplete="off"
+                      className="hidden"
+                      aria-hidden="true"
+                    />
+
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <input
+                        type="text"
+                        required
+                        placeholder="Nombre *"
+                        value={formState.name}
+                        onChange={(e) => setFormState({ ...formState, name: e.target.value })}
+                        style={{
+                          backgroundColor: identity.colors.background,
+                          borderColor: `${identity.colors.text}20`,
+                        }}
+                        className="w-full rounded border px-4 py-3 text-sm outline-none focus:border-current"
+                      />
+                      <input
+                        type="email"
+                        required
+                        placeholder="Email *"
+                        value={formState.email}
+                        onChange={(e) => setFormState({ ...formState, email: e.target.value })}
+                        style={{
+                          backgroundColor: identity.colors.background,
+                          borderColor: `${identity.colors.text}20`,
+                        }}
+                        className="w-full rounded border px-4 py-3 text-sm outline-none focus:border-current"
+                      />
+                    </div>
+
+                    <select
+                      value={formState.serviceType}
+                      onChange={(e) =>
+                        setFormState({ ...formState, serviceType: e.target.value })
+                      }
+                      style={{
+                        backgroundColor: identity.colors.background,
+                        borderColor: `${identity.colors.text}20`,
+                      }}
+                      className="w-full rounded border px-4 py-3 text-sm outline-none focus:border-current"
                     >
-                      {section.title}
-                    </h2>
-                    {section.subtitle && (
-                      <p style={{ color: identity.colors.muted }} className="mb-8 text-base leading-relaxed">
-                        {section.subtitle}
+                      {services.map((s) => (
+                        <option key={s.id} value={s.title}>
+                          {s.title}
+                        </option>
+                      ))}
+                      <option value="Otro">Otro</option>
+                    </select>
+
+                    <textarea
+                      required
+                      rows={4}
+                      placeholder="Cuéntame tu idea o los detalles del evento *"
+                      value={formState.message}
+                      onChange={(e) => setFormState({ ...formState, message: e.target.value })}
+                      style={{
+                        backgroundColor: identity.colors.background,
+                        borderColor: `${identity.colors.text}20`,
+                      }}
+                      className="w-full rounded border px-4 py-3 text-sm outline-none focus:border-current"
+                    />
+
+                    <button
+                      type="submit"
+                      disabled={formStatus === 'submitting'}
+                      style={{
+                        backgroundColor: identity.colors.buttonBg,
+                        color: identity.colors.buttonText,
+                        borderRadius: buttonRadius,
+                      }}
+                      className="inline-flex w-full items-center justify-center gap-2 py-3.5 text-xs font-medium uppercase tracking-[0.18em] transition-opacity hover:opacity-90 disabled:opacity-50"
+                    >
+                      {formStatus === 'submitting' ? 'Enviando...' : 'Enviar solicitud'}
+                      <ArrowRight className="h-4 w-4" />
+                    </button>
+
+                    {formFeedback && (
+                      <p
+                        role="status"
+                        className={`text-sm ${
+                          formStatus === 'error' ? 'text-red-600' : 'text-emerald-700'
+                        }`}
+                      >
+                        {formFeedback}
                       </p>
                     )}
-
-                    <div className="space-y-4 text-sm">
-                      {contact.email && (
-                        <div className="flex items-center gap-3">
-                          <Mail className="h-4 w-4 opacity-70" />
-                          <a href={`mailto:${contact.email}`} className="hover:underline">
-                            {contact.email}
-                          </a>
-                        </div>
-                      )}
-                      {contact.phone && (
-                        <div className="flex items-center gap-3">
-                          <Phone className="h-4 w-4 opacity-70" />
-                          <span>{contact.phone}</span>
-                        </div>
-                      )}
-                      {contact.location && (
-                        <div className="flex items-center gap-3">
-                          <MapPin className="h-4 w-4 opacity-70" />
-                          <span>{contact.location}</span>
-                        </div>
-                      )}
-                      {contact.instagram && (
-                        <div className="flex items-center gap-3">
-                          <Globe className="h-4 w-4 opacity-70" />
-                          <a
-                            href={contact.instagram}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="hover:underline"
-                          >
-                            Instagram
-                          </a>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="md:col-span-7">
-                    {contact.formEnabled && (
-                      <form onSubmit={handleContactSubmit} className="space-y-5">
-                        {/* Honeypot antispam field */}
-                        <input
-                          type="text"
-                          name="websiteUrl"
-                          value={formState.websiteUrl}
-                          onChange={(e) =>
-                            setFormState({ ...formState, websiteUrl: e.target.value })
-                          }
-                          tabIndex={-1}
-                          autoComplete="off"
-                          className="hidden"
-                          aria-hidden="true"
-                        />
-
-                        <div className="grid gap-5 sm:grid-cols-2">
-                          <div>
-                            <label className="mb-1.5 block text-xs uppercase tracking-wider opacity-75">
-                              Nombre *
-                            </label>
-                            <input
-                              type="text"
-                              required
-                              value={formState.name}
-                              onChange={(e) =>
-                                setFormState({ ...formState, name: e.target.value })
-                              }
-                              style={{
-                                backgroundColor: identity.colors.background,
-                                borderColor: `${identity.colors.text}24`,
-                              }}
-                              className="w-full border px-4 py-3 text-sm outline-none focus:border-current"
-                            />
-                          </div>
-                          <div>
-                            <label className="mb-1.5 block text-xs uppercase tracking-wider opacity-75">
-                              Email *
-                            </label>
-                            <input
-                              type="email"
-                              required
-                              value={formState.email}
-                              onChange={(e) =>
-                                setFormState({ ...formState, email: e.target.value })
-                              }
-                              style={{
-                                backgroundColor: identity.colors.background,
-                                borderColor: `${identity.colors.text}24`,
-                              }}
-                              className="w-full border px-4 py-3 text-sm outline-none focus:border-current"
-                            />
-                          </div>
-                        </div>
-
-                        <div className="grid gap-5 sm:grid-cols-2">
-                          <div>
-                            <label className="mb-1.5 block text-xs uppercase tracking-wider opacity-75">
-                              Teléfono (opcional)
-                            </label>
-                            <input
-                              type="tel"
-                              value={formState.phone}
-                              onChange={(e) =>
-                                setFormState({ ...formState, phone: e.target.value })
-                              }
-                              style={{
-                                backgroundColor: identity.colors.background,
-                                borderColor: `${identity.colors.text}24`,
-                              }}
-                              className="w-full border px-4 py-3 text-sm outline-none focus:border-current"
-                            />
-                          </div>
-                          <div>
-                            <label className="mb-1.5 block text-xs uppercase tracking-wider opacity-75">
-                              Tipo de servicio
-                            </label>
-                            <select
-                              value={formState.serviceType}
-                              onChange={(e) =>
-                                setFormState({ ...formState, serviceType: e.target.value })
-                              }
-                              style={{
-                                backgroundColor: identity.colors.background,
-                                borderColor: `${identity.colors.text}24`,
-                              }}
-                              className="w-full border px-4 py-3 text-sm outline-none focus:border-current"
-                            >
-                              {services.map((s) => (
-                                <option key={s.id} value={s.title}>
-                                  {s.title}
-                                </option>
-                              ))}
-                              <option value="Otro">Otro</option>
-                            </select>
-                          </div>
-                        </div>
-
-                        <div>
-                          <label className="mb-1.5 block text-xs uppercase tracking-wider opacity-75">
-                            Descripción del proyecto *
-                          </label>
-                          <textarea
-                            required
-                            rows={4}
-                            value={formState.message}
-                            onChange={(e) =>
-                              setFormState({ ...formState, message: e.target.value })
-                            }
-                            style={{
-                              backgroundColor: identity.colors.background,
-                              borderColor: `${identity.colors.text}24`,
-                            }}
-                            className="w-full border px-4 py-3 text-sm outline-none focus:border-current"
-                          />
-                        </div>
-
-                        <button
-                          type="submit"
-                          disabled={formStatus === 'submitting'}
-                          style={{
-                            backgroundColor: identity.colors.buttonBg,
-                            color: identity.colors.buttonText,
-                            borderRadius: buttonRadius,
-                          }}
-                          className="px-8 py-3.5 text-sm font-medium tracking-wide transition-opacity hover:opacity-90 disabled:opacity-50"
-                        >
-                          {formStatus === 'submitting' ? 'Enviando...' : 'Enviar solicitud'}
-                        </button>
-
-                        {formFeedback && (
-                          <p
-                            role="status"
-                            className={`text-sm ${
-                              formStatus === 'error' ? 'text-red-600' : 'text-emerald-700'
-                            }`}
-                          >
-                            {formFeedback}
-                          </p>
-                        )}
-                      </form>
-                    )}
-                  </div>
-                </div>
-              </section>
-            );
-          }
-
-          return null;
-        })}
+                  </form>
+                )}
+              </div>
+            </div>
+          </section>
+        )}
       </main>
 
       {/* Footer */}
       <footer
-        style={{ borderColor: `${identity.colors.text}18` }}
-        className="border-t py-12 text-sm"
+        style={{ borderColor: `${identity.colors.text}14` }}
+        className="border-t py-6 text-xs"
       >
-        <div className="mx-auto flex max-w-7xl flex-col justify-between gap-6 px-6 md:flex-row md:items-center md:px-12">
-          <div>
-            <p style={{ fontFamily: headingFont }} className="text-xl font-medium">
-              {identity.brandName}
-            </p>
-            <p style={{ color: identity.colors.muted }} className="mt-1 text-xs">
-              {contact.location}
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-6 text-xs opacity-80">
-            <a href="#inicio">Inicio</a>
-            <a href="#servicios">Servicios</a>
-            <a href="#portfolio">Portfolio</a>
-            <a href="#contacto">Contacto</a>
-          </div>
-          <p style={{ color: identity.colors.muted }} className="text-xs">
-            {contact.legalText}
-          </p>
+        <div className="mx-auto flex max-w-7xl flex-col justify-between gap-4 px-6 md:flex-row md:items-center md:px-12">
+          <span style={{ color: identity.colors.muted }}>{contact.legalText}</span>
+          <span style={{ color: identity.colors.muted }}>{contact.location}</span>
         </div>
       </footer>
 
-      {/* Lightbox Modal */}
+      {/* Lightbox Modal (Images & YouTube Embeds) */}
       {selectedItem && (
         <div
           role="dialog"
